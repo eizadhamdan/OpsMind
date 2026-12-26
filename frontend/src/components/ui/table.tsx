@@ -3,8 +3,8 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 export const Table = ({ className, ...p }: React.HTMLAttributes<HTMLTableElement>) => (
-  <div className="w-full overflow-auto">
-    <table className={cn("w-full caption-bottom text-sm", className)} {...p} />
+  <div className="ops-table-wrap w-full overflow-auto">
+    <table className={cn("ops-table w-full caption-bottom text-sm", className)} {...p} />
   </div>
 );
 export const THead = (p: React.HTMLAttributes<HTMLTableSectionElement>) => <thead className="[&_tr]:border-b" {...p} />;

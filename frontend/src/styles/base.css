@@ -1,0 +1,47 @@
+* {
+  @apply border-border;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-background text-foreground antialiased;
+  min-height: 100vh;
+  background-image: radial-gradient(ellipse at 12% 0%, hsl(var(--primary) / 0.055), transparent 34rem);
+  font-feature-settings: "ss01" on, "cv11" on;
+}
+
+::selection {
+  color: hsl(var(--primary-foreground));
+  background: hsl(var(--primary) / 0.82);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid hsl(var(--ring) / 0.38);
+  outline-offset: 2px;
+}
+
+.prose-ops h1 { @apply mb-2 mt-4 text-xl font-semibold; }
+.prose-ops h2 { @apply mb-2 mt-4 text-lg font-semibold; }
+.prose-ops h3 { @apply mb-1 mt-3 font-semibold; }
+.prose-ops p { @apply my-2 leading-relaxed; }
+.prose-ops ul { @apply my-2 list-disc pl-6; }
+.prose-ops ol { @apply my-2 list-decimal pl-6; }
+.prose-ops table { @apply my-3 w-full border-collapse text-sm; }
+.prose-ops th,
+.prose-ops td { @apply border px-2 py-1 text-left; }
+.prose-ops code { @apply rounded bg-muted px-1 text-[0.85em]; }
+.prose-ops pre { @apply overflow-x-auto rounded-lg bg-muted p-3 text-xs; }

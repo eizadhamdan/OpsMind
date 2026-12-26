@@ -1,0 +1,75 @@
+.ops-page-header {
+  min-height: 4rem;
+  margin-bottom: 1.4rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid hsl(var(--border) / 0.68);
+}
+
+.ops-page-title {
+  color: hsl(var(--foreground));
+  font-size: clamp(1.65rem, 2.5vw, 2rem);
+  font-weight: 750;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+}
+
+.ops-page-description {
+  max-width: 60rem;
+  margin-top: 0.5rem;
+  color: hsl(var(--muted-foreground));
+  line-height: 1.6;
+}
+
+.ops-main .text-red-600,
+.ops-main .text-red-500 {
+  color: hsl(var(--destructive));
+}
+
+.ops-main pre {
+  border: 1px solid hsl(var(--border) / 0.62);
+  border-radius: 0.75rem;
+  line-height: 1.55;
+}
+
+.ops-main hr {
+  border-color: hsl(var(--border));
+}
+
+.ops-main :is(input[type="text"], input[type="password"], input[type="search"], input[type="number"], input[type="email"]) {
+  color: hsl(var(--foreground));
+}
+
+.ops-main .recharts-cartesian-grid line {
+  stroke: hsl(var(--border));
+}
+
+.ops-main .recharts-text,
+.ops-main .recharts-legend-item-text {
+  fill: hsl(var(--muted-foreground));
+  color: hsl(var(--muted-foreground));
+}
+
+.ops-main .recharts-tooltip-wrapper .recharts-default-tooltip {
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: 0.7rem;
+  background: hsl(var(--popover)) !important;
+  color: hsl(var(--popover-foreground));
+  box-shadow: var(--surface-shadow);
+}
+
+@media (max-width: 640px) {
+  .ops-page-header {
+    align-items: flex-start;
+  }
+
+  .ops-page-header > div:last-child {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .ops-page-header > div:last-child .ops-button {
+    max-width: 100%;
+    height: auto;
+    white-space: normal;
+  }
+}

@@ -1,0 +1,48 @@
+:root {
+  color-scheme: light;
+  --background: 155 28% 97%;
+  --foreground: 220 25% 16%;
+  --card: 0 0% 100%;
+  --card-foreground: 220 25% 16%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 25% 16%;
+  --primary: 164 58% 32%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 156 20% 92%;
+  --secondary-foreground: 220 22% 22%;
+  --muted: 155 18% 94%;
+  --muted-foreground: 218 13% 44%;
+  --accent: 197 42% 93%;
+  --accent-foreground: 202 54% 29%;
+  --destructive: 0 65% 48%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 155 15% 86%;
+  --input: 155 15% 82%;
+  --ring: 164 58% 38%;
+  --radius: 0.85rem;
+  --surface-shadow: 0 14px 36px -24px hsl(215 35% 20% / 0.28);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: 222 27% 9%;
+  --foreground: 210 24% 92%;
+  --card: 222 24% 12%;
+  --card-foreground: 210 24% 92%;
+  --popover: 222 24% 14%;
+  --popover-foreground: 210 24% 92%;
+  --primary: 161 52% 52%;
+  --primary-foreground: 222 30% 10%;
+  --secondary: 220 20% 19%;
+  --secondary-foreground: 210 24% 91%;
+  --muted: 220 20% 16%;
+  --muted-foreground: 215 16% 67%;
+  --accent: 198 30% 20%;
+  --accent-foreground: 190 70% 82%;
+  --destructive: 0 58% 53%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 220 17% 23%;
+  --input: 220 17% 27%;
+  --ring: 161 52% 52%;
+  --surface-shadow: 0 18px 42px -24px hsl(0 0% 0% / 0.72);
+}

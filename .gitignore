@@ -13,3 +13,4 @@ frontend/dist/
 *.sqlite3
 node_modules
 .opsmind-processes.json
+.opsmind/

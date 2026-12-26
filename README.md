@@ -1,7 +1,7 @@
 # OpsMind — Agentic Engineering Intelligence Platform
 
 > An evidence-grounded AI platform for engineering operations. It combines multimodal retrieval, persistent memory, typed judgments from Gemini Decision models, LLM reasoning and approval-gated autonomous workflows in **one React application backed by one Django API**.
-> Every model call goes through the **Google AI Studio (Gemini API) free tier**.
+> Model calls use the **Google Gemini API**.
 
 OpsMind investigates incidents end to end. It works out what happened and makes typed judgments with calibrated probabilities. It retrieves the actual PDF pages, diagrams included, and recalls past investigations. It plans and calls tools, verifies its hypotheses against the evidence, and routes the case with deterministic policy. Risky actions wait for human approval. Verified findings are stored as memories, and every step can be inspected in a trace explorer.
 
@@ -11,19 +11,18 @@ OpsMind investigates incidents end to end. It works out what happened and makes 
 1. [Architecture](#1-architecture)
 2. [The six engines](#2-the-six-engines)
 3. [End-to-end demo flow](#3-end-to-end-demo-flow)
-4. [Models (Gemini free tier)](#4-models-gemini-free-tier)
+4. [Models (Gemini API)](#4-models-gemini-api)
 5. [Technology stack](#5-technology-stack)
-6. [Repository layout](#6-repository-layout)
-7. [Setup on Windows (no Docker)](#7-setup-on-windows-no-docker)
-8. [Configuration](#8-configuration)
-9. [Data: synthetic, public, incremental](#9-data-synthetic-public-incremental)
-10. [Using the application](#10-using-the-application)
-11. [Research & benchmarks](#11-research--benchmarks)
-12. [MCP server](#12-mcp-server)
-13. [API reference (short)](#13-api-reference-short)
-14. [Testing](#14-testing)
-15. [Troubleshooting](#15-troubleshooting)
-16. [Status: what is verified and what is not](#16-status-what-is-verified-and-what-is-not)
+6. [Setup on Windows (no Docker)](#6-setup-on-windows-no-docker)
+7. [Configuration](#7-configuration)
+8. [Data: synthetic, public, incremental](#8-data-synthetic-public-incremental)
+9. [Using the application](#9-using-the-application)
+10. [Research & benchmarks](#10-research--benchmarks)
+11. [MCP server](#11-mcp-server)
+12. [API reference (short)](#12-api-reference-short)
+13. [Testing](#13-testing)
+14. [Troubleshooting](#14-troubleshooting)
+15. [Status: what is verified and what is not](#15-status-what-is-verified-and-what-is-not)
 
 ---
 
@@ -176,7 +175,7 @@ The **model gateway** handles:
 9. **Report**: a grounded Markdown report with evidence ids.
 10. **Memory**: verified findings are consolidated (deduplicated, checked for conflicts, versioned).
 
-## 4. Models (Gemini free tier)
+## 4. Models (Gemini API)
 The dropdowns on **Settings** (saved per user) and **Investigate / Judgment lab** (per run) come from `config/models.yaml`. Use **Check availability with my API key** to see which ids your key can access.
 
 | Role | Default | Options |
@@ -188,7 +187,7 @@ The dropdowns on **Settings** (saved per user) and **Investigate / Judgment lab*
 | decision | `gemini-decision-2` | Gemini Decision 2, Gemini Decision 1 |
 | embedding | `gemini-embedding-2` | Gemini Embedding 2 (multimodal), Gemini Embedding 001 (text) |
 
-> Free-tier model lists, quotas and prices change. Edit `config/models.yaml` to match AI Studio. Prices are used only to report a *would-be paid-tier cost*; on the free tier the actual cost is $0. Free-tier prompts may be used by Google to improve its products, so use only synthetic or public data.
+> Model lists, quotas and prices change. Edit `config/models.yaml` to match AI Studio.
 
 ## 5. Technology stack
 | Area | Technology |
@@ -207,38 +206,7 @@ The dropdowns on **Settings** (saved per user) and **Investigate / Judgment lab*
 | Observability | OpenTelemetry, OpenInference, Arize Phoenix |
 | Tooling | uv, ruff, mypy, pytest |
 
-## 6. Repository layout
-```
-opsmind/
-├── backend/
-│   ├── manage.py
-│   ├── opsmind/                 settings · urls · asgi · celery
-│   ├── core/                    config · tenant context · storage · dispatch · jobs · bootstrap command
-│   ├── api/                     auth (env credentials → JWT) · health · files · jobs · URL root
-│   └── modules/
-│       ├── gateway/             model gateway, providers (gemini, mock), catalog, rate limits, prompts/*.v1.md
-│       ├── operations/          services, releases, incidents, tickets, telemetry · synthetic/ generator + PDFs + public sources
-│       ├── knowledge/           ingestion/ · retrieval/ · encoders/ (colbert, colpali) · graph/ · vectorstore · incident_index
-│       ├── memory/              lifecycle · retrieval · strategies · memo/ (parametric memory)
-│       ├── judgments/           questions · backends/ (decision, llm, open_weight, classifier, ensemble) · datasets
-│       ├── policies/            pure deterministic rule engine
-│       ├── workflows/           approvals · idempotent actions · audit · internal issues
-│       ├── agents/              LangGraph state · nodes · graphs · tools/ · runner · SSE · MCP server
-│       ├── observability/       OpenTelemetry/Phoenix · RunStep recorder · trace explorer API
-│       └── evaluation/          metrics · suites/ (8 benchmarks) · runner
-├── frontend/                    React app (src/components, src/features, src/lib)
-├── config/                      models.yaml · policies.yaml · memory.yaml · public_sources.yaml
-├── research/                    colpali (Colab server notebook) · memory_models · decision_benchmarks · agent_evaluation
-├── evaluation/                  datasets/ (qrels) · results/ (benchmark JSON)
-├── infrastructure/              windows/ (native services) · monitoring/ · deployment/
-├── docs/                        architecture · design_decisions (ADRs) · security · benchmarks · setup
-├── scripts/windows/             setup.ps1 · start-all.ps1 · start-backend.ps1 · start-worker.ps1 · seed-demo.ps1
-├── tests/                       pytest (unit + Django integration with the mock provider)
-├── pyproject.toml               uv project (Python ≥ 3.12)
-└── .env.example
-```
-
-## 7. Setup on Windows (no Docker)
+## 6. Setup on Windows (no Docker)
 
 **Prerequisites:** [uv](https://docs.astral.sh/uv/), Node.js LTS and PostgreSQL 16. The following are optional but recommended: Qdrant (Windows zip), Neo4j (Desktop or Community zip), Memurai (Redis-compatible), MinIO (`minio.exe`) and Phoenix (pip). See `infrastructure/windows/README.md` for details.
 
@@ -267,7 +235,7 @@ cd frontend; npm install; npm run dev
 **Minimal mode** (needs only PostgreSQL and Node): set `QDRANT_URL=` (empty, which uses embedded Qdrant), `NEO4J_ENABLED=false`, `STORAGE_BACKEND=filesystem`, `USE_CELERY=false` and `PHOENIX_ENABLED=false`.
 **Offline mode:** `OPSMIND_MOCK_LLM=true` replaces all model calls with a deterministic mock, which is useful for UI work and tests.
 
-## 8. Configuration
+## 7. Configuration
 | File | Purpose |
 |---|---|
 | `.env` | credentials, API key, service URLs, feature toggles (see `.env.example`) |
@@ -278,7 +246,7 @@ cd frontend; npm install; npm run dev
 
 After changing `EMBEDDING_DIM` or the embedding model, run `uv run python backend/manage.py reindex --drop`.
 
-## 9. Data: synthetic, public, incremental
+## 8. Data: synthetic, public, incremental
 - The data describes the fictional SaaS company **"Nimbus"**: 12 services, 36 components, 6 teams, 8 customers, SLAs, and **15 failure modes** with ground-truth labels.
 - **Every manual run appends a new batch.** Use `manage.py generate_data --batch batch-002` or the **Data** page. Incident and ticket keys and release versions continue from the existing data, and the time window starts after the latest incident. **Nothing is deleted.**
 - Each batch includes releases (some of which *replace* component implementations, creating temporal facts), incidents with telemetry and logs, tickets, and PDFs:
@@ -292,7 +260,7 @@ After changing `EMBEDDING_DIM` or the embedding model, run `uv run python backen
 - Public sources: the AWS *SaaS Architecture Fundamentals* whitepaper, the AWS SaaS reference-architecture README, and the public `danluu/post-mortems` list (parsed into `PUB-xxxx` incidents). Check their licences before redistributing; the downloaded files stay under `data/`, which is git-ignored.
 - Optional `--enrich N` rewrites incident descriptions with Gemini.
 
-## 10. Using the application
+## 9. Using the application
 | Page | What you can do |
 |---|---|
 | Dashboard | counts, service health, recent runs, model usage, open incidents |
@@ -315,7 +283,7 @@ After changing `EMBEDDING_DIM` or the embedding model, run `uv run python backen
 
 CLI equivalent: `uv run python backend/manage.py investigate --incident INC-1003`.
 
-## 11. Research & benchmarks
+## 10. Research & benchmarks
 Three research questions:
 1. **Do specialised judgment models improve agent reliability?** Compare Gemini Decision against LLM JSON, Gemma and a classifier, measuring accuracy, Brier score, ECE, reliability, and coverage versus error (with thresholds tuned on validation only).
 2. **Does persistent memory improve long-running agents?** Compare full history, summary, vector, structured and MeMo memory, measuring recall, temporal accuracy, stale rate and conflict resolution.
@@ -336,14 +304,14 @@ Prefix each command with `uv run python backend/manage.py`. Results appear on th
 
 **ColPali on Colab:** open `research/colpali/colab_colpali_server.ipynb` on a GPU runtime, copy the printed URL and token into `.env` (`COLPALI_MODE=remote`), then run `reindex --what documents`.
 
-## 12. MCP server
+## 11. MCP server
 ```powershell
 uv run python backend/manage.py run_mcp_server          # stdio (desktop MCP clients)
 uv run python backend/manage.py run_mcp_server --http   # streamable HTTP on :8765
 ```
 The server exposes `search_documents`, `find_similar_incidents`, `get_incident`, `query_incidents`, `get_release_changes`, `query_telemetry`, `recall_memories` and `graph_neighbors`. It also exposes **`propose_action`**, which returns the decision-model judgments and the policy outcome but never executes anything.
 
-## 13. API reference (short)
+## 12. API reference (short)
 | Endpoint | Description |
 |---|---|
 | `POST /api/auth/login/` | username/password from `.env` → JWT |
@@ -359,7 +327,7 @@ The server exposes `search_documents`, `find_similar_incidents`, `get_incident`,
 | `GET /api/traces/{run_id}/` | trace explorer |
 | `GET /api/evaluation/suites/` · `POST /api/evaluation/runs/` | benchmarks |
 
-## 14. Testing
+## 13. Testing
 ```powershell
 uv sync --group dev
 uv run pytest                                    # unit tests + Django integration tests
@@ -368,10 +336,10 @@ cd frontend; npm run typecheck
 ```
 Integration tests use the mock model provider and the database from `DATABASE_URL` (pytest-django creates `test_opsmind`, which needs CREATEDB; `setup.ps1` grants it).
 
-## 15. Troubleshooting
+## 14. Troubleshooting
 | Symptom | Fix |
 |---|---|
-| `429 RESOURCE_EXHAUSTED` | Free-tier quota reached. Lower `GEMINI_DEFAULT_RPM`, reduce benchmark limits, switch the role to another free model, or wait for the daily reset. |
+| `429 RESOURCE_EXHAUSTED` | API quota reached. Lower `GEMINI_DEFAULT_RPM`, reduce benchmark limits, switch the role to another model, or wait for the quota reset. |
 | Decisions API error / `client.decisions` missing | `uv sync --upgrade` (google-genai ≥ 3.2). Check that the decision model id is visible on Settings → availability. |
 | Run stays "queued" | `USE_CELERY=true` but no worker is running: start `start-worker.ps1`, or set `USE_CELERY=false`. |
 | Live events don't stream | Run the API with **uvicorn** (ASGI), not `manage.py runserver`. |
@@ -380,7 +348,7 @@ Integration tests use the mock model provider and the database from `DATABASE_UR
 | Changed embedding model or dimension | `uv run python backend/manage.py reindex --drop` |
 | PowerShell blocks scripts | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
 
-## 16. Status: what is verified and what is not
+## 15. Status: what is verified and what is not
 **Verified in the build environment** (Linux, Python 3.12):
 - unit tests for chunking, RRF fusion, ranking and calibration metrics, the policy engine, the MeMo model and synthetic PDFs
 - Django integration on SQLite with the mock provider: append-only batches, continuing keys and versions, document version detection, idempotent and retried actions, classifier training and prediction, decision/LLM judgment paths and ModelCall accounting through the gateway

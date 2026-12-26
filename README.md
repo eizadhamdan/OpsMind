@@ -22,7 +22,6 @@ OpsMind investigates incidents end to end. It works out what happened and makes 
 12. [API reference (short)](#12-api-reference-short)
 13. [Testing](#13-testing)
 14. [Troubleshooting](#14-troubleshooting)
-15. [Status: what is verified and what is not](#15-status-what-is-verified-and-what-is-not)
 
 ---
 
@@ -325,21 +324,6 @@ Integration tests use the mock model provider and the database from `DATABASE_UR
 | Neo4j auth error | Set the DB password to `NEO4J_PASSWORD`, or set `NEO4J_ENABLED=false`. |
 | Changed embedding model or dimension | `uv run python backend/manage.py reindex --drop` |
 | PowerShell blocks scripts | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
-
-## 15. Status: what is verified and what is not
-**Verified in the build environment** (Linux, Python 3.12):
-- unit tests for chunking, RRF fusion, ranking and calibration metrics, the policy engine, the MeMo model and synthetic PDFs
-- Django integration on SQLite with the mock provider: append-only batches, continuing keys and versions, document version detection, idempotent and retried actions, classifier training and prediction, decision/LLM judgment paths and ModelCall accounting through the gateway
-- Python compilation of all backend files and a syntax check of all TS/TSX files
-
-**Not verified here** (these need your environment):
-- live Gemini, Decisions and Embeddings API calls. The exact *score/rubric* request shape of the Decisions API is handled defensively, with emulation via `choice` if rejected.
-- Qdrant, Neo4j, MinIO, Redis/Celery and Phoenix connectivity
-- LangGraph execution and checkpointing
-- MCP transport
-- the frontend production build and type-check (npm packages couldn't be installed here)
-
-Expect to fix small integration issues on the first run. Start with **minimal mode** plus `OPSMIND_MOCK_LLM=true`, then enable services one by one.
 
 ---
 License: MIT for the code. Downloaded public documents keep their original licences.

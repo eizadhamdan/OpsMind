@@ -1,4 +1,10 @@
 import "./index.css";
+import "./styles/theme.css";
+import "./styles/base.css";
+import "./styles/layout.css";
+import "./styles/components.css";
+import "./styles/pages.css";
+import "./styles/login.css";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React from "react";

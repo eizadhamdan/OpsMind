@@ -50,7 +50,7 @@ export default function InvestigatePage() {
         <CardContent className="space-y-3">
           <Textarea rows={4} value={request} onChange={(e) => setRequest(e.target.value)} placeholder="Investigate why several devices started failing after release 2.4…" />
           <div className="flex flex-wrap gap-2">
-            {EXAMPLES.map((ex) => <Button key={ex} size="sm" variant="outline" onClick={() => setRequest(ex)}><Sparkles className="h-3 w-3" />{ex.slice(0, 48)}…</Button>)}
+            {EXAMPLES.map((ex) => <Button key={ex} size="sm" variant="outline" className="h-auto max-w-full whitespace-normal text-left leading-snug" onClick={() => setRequest(ex)}><Sparkles className="h-3 w-3 shrink-0" />{ex.slice(0, 48)}…</Button>)}
           </div>
           <div className="grid gap-3 md:grid-cols-3">
             <div className="space-y-1"><Label>Workflow</Label>

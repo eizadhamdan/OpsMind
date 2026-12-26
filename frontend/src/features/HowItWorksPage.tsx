@@ -33,7 +33,7 @@ function WorkflowGraph({ workflow }: { workflow: string }) {
 
 export default function HowItWorksPage() {
   return (
-    <div className="grid gap-6 xl:grid-cols-[220px_1fr]">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[220px_minmax(0,1fr)]">
       <nav className="sticky top-6 hidden h-fit space-y-1 text-sm xl:block">
         {SECTIONS.map((s) => <a key={s.id} href={`#${s.id}`} className="block rounded px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground">{s.title}</a>)}
       </nav>

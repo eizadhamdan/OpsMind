@@ -13,7 +13,7 @@ OpsMind investigates incidents end to end. It works out what happened and makes 
 3. [End-to-end demo flow](#3-end-to-end-demo-flow)
 4. [Models (Gemini API)](#4-models-gemini-api)
 5. [Technology stack](#5-technology-stack)
-6. [Setup on Windows](#6-setup-on-windows)
+6. [Setup on Windows and Linux](#6-setup-on-windows-and-linux)
 7. [Configuration](#7-configuration)
 8. [Data: synthetic, public, incremental](#8-data-synthetic-public-incremental)
 9. [Using the application](#9-using-the-application)
@@ -206,34 +206,12 @@ The dropdowns on **Settings** (saved per user) and **Investigate / Judgment lab*
 | Observability | OpenTelemetry, OpenInference, Arize Phoenix |
 | Tooling | uv, ruff, mypy, pytest |
 
-## 6. Setup on Windows
+## 6. Setup on Windows and Linux
 
-**Prerequisites:** [uv](https://docs.astral.sh/uv/), Node.js LTS and PostgreSQL 16. The following are optional but recommended: Qdrant (Windows zip), Neo4j (Desktop or Community zip), Memurai (Redis-compatible), MinIO (`minio.exe`) and Phoenix (pip). See `infrastructure/windows/README.md` for details.
+- [Windows setup and scripts](scripts/windows/README.md)
+- [Linux setup and scripts](scripts/linux/README.md)
 
-```powershell
-# 1. one-time setup: .env, database, Python + Node dependencies, migrations, bootstrap
-.\scripts\windows\setup.ps1
-# 2. put your Google AI Studio key into .env
-notepad .env          # GEMINI_API_KEY=...
-# 3. start everything (one window per process)
-.\scripts\windows\start-all.ps1
-# 4. first data batch + public sources + classifier baselines
-.\scripts\windows\seed-demo.ps1
-```
-Open **http://localhost:5173** and log in with **admin / admin**. Change both in `.env` (`OPSMIND_USERNAME`, `OPSMIND_PASSWORD`).
-
-Manual commands (run from the repository root):
-```powershell
-uv sync --extra phoenix                       # add --extra colbert for ColBERT (CPU)
-uv run python backend/manage.py migrate
-uv run python backend/manage.py bootstrap
-uv run uvicorn opsmind.asgi:application --app-dir backend --port 8000
-cd backend; uv run celery -A opsmind worker -P solo -l info     # if USE_CELERY=true
-cd frontend; npm install; npm run dev
-```
-
-**Minimal mode** (needs only PostgreSQL and Node): set `QDRANT_URL=` (empty, which uses embedded Qdrant), `NEO4J_ENABLED=false`, `STORAGE_BACKEND=filesystem`, `USE_CELERY=false` and `PHOENIX_ENABLED=false`.
-**Offline mode:** `OPSMIND_MOCK_LLM=true` replaces all model calls with a deterministic mock, which is useful for UI work and tests.
+Both guides cover prerequisites, one-time setup, starting and stopping the services, and optional/minimal modes. **Offline mode:** set `OPSMIND_MOCK_LLM=true` in `.env` to replace model calls with a deterministic mock, useful for UI work and tests.
 
 ## 7. Configuration
 | File | Purpose |
@@ -341,7 +319,7 @@ Integration tests use the mock model provider and the database from `DATABASE_UR
 |---|---|
 | `429 RESOURCE_EXHAUSTED` | API quota reached. Lower `GEMINI_DEFAULT_RPM`, reduce benchmark limits, switch the role to another model, or wait for the quota reset. |
 | Decisions API error / `client.decisions` missing | `uv sync --upgrade` (google-genai ≥ 3.2). Check that the decision model id is visible on Settings → availability. |
-| Run stays "queued" | `USE_CELERY=true` but no worker is running: start `start-worker.ps1`, or set `USE_CELERY=false`. |
+| Run stays "queued" | `USE_CELERY=true` but no worker is running: start `scripts/windows/start-worker.ps1` or `scripts/linux/start-worker.sh`, or set `USE_CELERY=false`. |
 | Live events don't stream | Run the API with **uvicorn** (ASGI), not `manage.py runserver`. |
 | Qdrant "storage folder already accessed" | Embedded Qdrant allows only one process. Run the Qdrant server, or use `USE_CELERY=false`. |
 | Neo4j auth error | Set the DB password to `NEO4J_PASSWORD`, or set `NEO4J_ENABLED=false`. |

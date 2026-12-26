@@ -8,7 +8,8 @@
 4. `.\scripts\windows\setup.ps1` → creates `.env`, DB, installs deps, migrates, bootstraps.
 5. Put your Google AI Studio key in `.env` → `GEMINI_API_KEY=...`.
 6. `.\scripts\windows\start-all.ps1` → opens one window per process. Visit http://localhost:5173 (admin / admin).
-7. `.\scripts\windows\seed-demo.ps1` or use the **Data** page to generate the first batch.
+7. `.\scripts\windows\stop-all.ps1` → stops all processes started by `start-all.ps1` and releases their resources.
+8. `.\scripts\windows\seed-demo.ps1` or use the **Data** page to generate the first batch.
 
 Minimal mode (only PostgreSQL + Node): in `.env` set `QDRANT_URL=`, `NEO4J_ENABLED=false`, `STORAGE_BACKEND=filesystem`,
 `USE_CELERY=false`, `PHOENIX_ENABLED=false`, then run `start-backend.ps1` and `cd frontend; npm run dev`.

@@ -3,9 +3,40 @@
 Ensure-DjangoSecret
 $envFile = Join-Path $OpsMindRoot ".env"
 $useCelery = (Select-String -Path $envFile -Pattern '^USE_CELERY=true' -Quiet)
+$processManifestPath = Join-Path $OpsMindRoot ".opsmind-processes.json"
+$script:launchedProcesses = @()
+
+if (Test-Path $processManifestPath) {
+  $previousManifest = Get-Content -Path $processManifestPath -Raw | ConvertFrom-Json
+  if ($previousManifest.version -ne 1 -or $null -eq $previousManifest.processes) {
+    throw "Invalid OpsMind process manifest at $processManifestPath. Remove it only after confirming no OpsMind processes are running."
+  }
+  $script:launchedProcesses = @($previousManifest.processes)
+}
+
+function Save-ProcessManifest {
+  $manifest = @{ version = 1; processes = @($script:launchedProcesses) } | ConvertTo-Json -Depth 4
+  [System.IO.File]::WriteAllText($processManifestPath, $manifest, (New-Object System.Text.UTF8Encoding($false)))
+}
 
 function Start-Win($title, $cmd) {
-  Start-Process powershell -ArgumentList "-NoExit", "-Command", "`$host.UI.RawUI.WindowTitle='$title'; Set-Location '$OpsMindRoot'; $cmd"
+  $process = Start-Process powershell -PassThru -ArgumentList "-NoExit", "-Command", "`$host.UI.RawUI.WindowTitle='$title'; Set-Location '$OpsMindRoot'; $cmd"
+  $script:launchedProcesses += [pscustomobject]@{
+    processId = $process.Id
+    processName = "$($process.ProcessName).exe"
+    startTimeUtc = $process.StartTime.ToUniversalTime().ToString("o")
+  }
+  try {
+    Save-ProcessManifest
+  } catch {
+    $manifestError = $_
+    try {
+      Stop-Process -Id $process.Id -Force -ErrorAction Stop
+    } catch {
+      Write-Error "Could not clean up untracked process with PID $($process.Id): $($_.Exception.Message)"
+    }
+    throw $manifestError
+  }
 }
 
 function Wait-ForBackend {

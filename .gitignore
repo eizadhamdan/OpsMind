@@ -11,3 +11,4 @@ frontend/dist/
 .ruff_cache/
 .pytest_cache/
 *.sqlite3
+node_modules

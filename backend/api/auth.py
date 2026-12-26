@@ -1,16 +1,9 @@
-"""Login with the single username/password configured in .env (default admin:admin)."""
+"""Authentication helpers for configured OpsMind credentials and JWTs."""
 from __future__ import annotations
 
-import hmac
-
-from django.contrib.auth import get_user_model
-from rest_framework import permissions, status
-from rest_framework.response import Response
-from rest_framework.views import APIView
-from rest_framework_simplejwt.authentication import JWTAuthentication
-from rest_framework_simplejwt.tokens import RefreshToken
-
 from core.config import settings
+from django.contrib.auth import get_user_model
+from rest_framework_simplejwt.authentication import JWTAuthentication
 
 
 class QueryTokenJWTAuthentication(JWTAuthentication):
@@ -31,28 +24,6 @@ def ensure_admin_user():
     User = get_user_model()
     user, _ = User.objects.get_or_create(username=settings.username, defaults={"is_staff": True, "is_superuser": True})
     return user
-
-
-class LoginView(APIView):
-    permission_classes = [permissions.AllowAny]
-    authentication_classes: list = []
-
-    def post(self, request):
-        username = str(request.data.get("username", ""))
-        password = str(request.data.get("password", ""))
-        ok = hmac.compare_digest(username, settings.username) and hmac.compare_digest(password, settings.password)
-        if not ok:
-            return Response({"detail": "Invalid username or password"}, status=status.HTTP_401_UNAUTHORIZED)
-        user = ensure_admin_user()
-        refresh = RefreshToken.for_user(user)
-        return Response({"access": str(refresh.access_token), "refresh": str(refresh),
-                         "user": {"username": user.username, "roles": ["admin", "approver", "engineer"]}})
-
-
-class MeView(APIView):
-    def get(self, request):
-        return Response({"username": request.user.username, "roles": ["admin", "approver", "engineer"],
-                         "tenant": getattr(request, "tenant", settings.default_tenant)})
 
 
 def authenticate_raw_token(raw: str | None):

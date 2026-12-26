@@ -2,7 +2,7 @@ from django.urls import include, path, re_path
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenRefreshView
 
-from api.auth import LoginView, MeView
+from api.auth_views import LoginView, MeView
 from api.files import FileView
 from api.health import HealthView
 from api.jobs import JobViewSet

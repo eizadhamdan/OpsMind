@@ -264,7 +264,7 @@ Specialised agents are deliberately avoided: most steps are ordinary functions.`
   participant U as Approver
   G->>DB: create ApprovalRequest (idempotent)
   G->>G: interrupt() → checkpoint saved
-  Note over G,DB: worker is free; run waits durably
+  Note over G,DB: worker is free while the run waits durably
   U->>DB: approve / reject
   U->>G: resume (Command)
   G->>DB: read decisions (source of truth)

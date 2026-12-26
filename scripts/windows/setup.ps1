@@ -14,6 +14,7 @@ $ok = (Need "psql" "install PostgreSQL 16 (EDB installer) and add its bin folder
 if (-not $ok) { throw "Install the missing prerequisites and re-run." }
 
 if (-not (Test-Path ".env")) { Copy-Item ".env.example" ".env"; Write-Host "Created .env - add GEMINI_API_KEY before starting." -ForegroundColor Cyan }
+Ensure-DjangoSecret
 
 Write-Host "Creating PostgreSQL role and database (you will be asked for the 'postgres' password)..."
 psql -U postgres -h localhost -f "$PSScriptRoot\create-database.sql"

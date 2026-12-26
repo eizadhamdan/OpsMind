@@ -13,7 +13,7 @@ OpsMind investigates incidents end to end. It works out what happened and makes 
 3. [End-to-end demo flow](#3-end-to-end-demo-flow)
 4. [Models (Gemini API)](#4-models-gemini-api)
 5. [Technology stack](#5-technology-stack)
-6. [Setup on Windows (no Docker)](#6-setup-on-windows-no-docker)
+6. [Setup on Windows](#6-setup-on-windows)
 7. [Configuration](#7-configuration)
 8. [Data: synthetic, public, incremental](#8-data-synthetic-public-incremental)
 9. [Using the application](#9-using-the-application)
@@ -206,7 +206,7 @@ The dropdowns on **Settings** (saved per user) and **Investigate / Judgment lab*
 | Observability | OpenTelemetry, OpenInference, Arize Phoenix |
 | Tooling | uv, ruff, mypy, pytest |
 
-## 6. Setup on Windows (no Docker)
+## 6. Setup on Windows
 
 **Prerequisites:** [uv](https://docs.astral.sh/uv/), Node.js LTS and PostgreSQL 16. The following are optional but recommended: Qdrant (Windows zip), Neo4j (Desktop or Community zip), Memurai (Redis-compatible), MinIO (`minio.exe`) and Phoenix (pip). See `infrastructure/windows/README.md` for details.
 

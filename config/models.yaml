@@ -1,0 +1,112 @@
+# Model catalog shown in the UI dropdowns.
+# Free-tier availability and prices change often: verify on the Google AI Studio pricing and
+# rate-limit pages and edit this file. Prices are USD per 1M tokens on the PAID tier and are used
+# to compute a "would-cost" figure in the trace explorer (actual free-tier cost is $0).
+# Use the "Refresh availability" button in Settings to check which ids your API key can see.
+
+generative:
+  - id: gemini-3.8-flash
+    label: Gemini 3.8 Flash
+    free_tier: true
+    input_per_m: 0.75
+    output_per_m: 3.75
+    supports: [system, json_schema, tools, vision]
+  - id: gemini-4-hydrogen
+    label: Gemini 4 Hydrogen
+    free_tier: true
+    input_per_m: 1.50
+    output_per_m: 7.50
+    supports: [system, json_schema, tools, vision]
+  - id: gemini-3.6-flash
+    label: Gemini 3.6 Flash
+    free_tier: true
+    input_per_m: 0.75
+    output_per_m: 3.75
+    supports: [system, json_schema, tools, vision]
+  - id: gemini-3-flash-preview
+    label: Gemini 3 Flash (preview)
+    free_tier: true
+    input_per_m: 0.50
+    output_per_m: 3.00
+    supports: [system, json_schema, tools, vision]
+  - id: gemini-3.5-flash-lite
+    label: Gemini 3.5 Flash-Lite
+    free_tier: true
+    input_per_m: 0.30
+    output_per_m: 2.50
+    supports: [system, json_schema, tools, vision]
+  - id: gemini-3.1-flash-lite
+    label: Gemini 3.1 Flash-Lite
+    free_tier: true
+    input_per_m: 0.25
+    output_per_m: 1.50
+    supports: [system, json_schema, tools, vision]
+  - id: gemma-4-31b-it
+    label: Gemma 4 31B (open-weight)
+    free_tier: true
+    open_weight: true
+    input_per_m: 0.0
+    output_per_m: 0.0
+    supports: [vision]
+  - id: gemma-4-26b-a4b-it
+    label: Gemma 4 26B A4B (open-weight)
+    free_tier: true
+    open_weight: true
+    input_per_m: 0.0
+    output_per_m: 0.0
+    supports: []
+
+decision:
+  - id: gemini-decision-2
+    label: Gemini Decision 2
+    free_tier: true
+    input_per_m: 0.10
+    output_per_m: 0.0
+  - id: gemini-decision-1
+    label: Gemini Decision 1
+    free_tier: true
+    input_per_m: 0.10
+    output_per_m: 0.0
+
+embedding:
+  - id: gemini-embedding-2
+    label: Gemini Embedding 2 (multimodal)
+    free_tier: true
+    multimodal: true
+    input_per_m: 0.20
+    output_per_m: 0.0
+  - id: gemini-embedding-001
+    label: Gemini Embedding 001 (text)
+    free_tier: true
+    multimodal: false
+    input_per_m: 0.15
+    output_per_m: 0.0
+
+# Roles = the dropdowns in Settings / per-run overrides.
+roles:
+  planner:     {kind: generative, default: gemini-3.8-flash, description: "Task understanding, planning, report writing"}
+  reasoner:    {kind: generative, default: gemini-3.8-flash, description: "ReAct investigation loop with tool calling"}
+  fast:        {kind: generative, default: gemini-3.5-flash-lite, description: "Extraction, summaries, memory, reranking, LLM-judge baseline"}
+  vision:      {kind: generative, default: gemini-3.8-flash, description: "OCR of scanned pages and diagram/table descriptions"}
+  open_weight: {kind: generative, default: gemma-4-31b-it, description: "Open-weight judgment baseline (approach C)"}
+  decision:    {kind: decision, default: gemini-decision-2, description: "Typed judgments with calibrated probabilities"}
+  embedding:   {kind: embedding, default: gemini-embedding-2, description: "Text + page-image embeddings (changing it requires re-indexing)"}
+
+# When a model fails (429 / 5xx / open circuit) the gateway tries the next one.
+fallbacks:
+  gemini-4-hydrogen: [gemini-3.8-flash, gemini-3.5-flash-lite]
+  gemini-3.8-flash: [gemini-3.6-flash, gemini-3.5-flash-lite]
+  gemini-3.6-flash: [gemini-3.8-flash, gemini-3.5-flash-lite]
+  gemini-3-flash-preview: [gemini-3.8-flash]
+  gemini-3.5-flash-lite: [gemini-3.1-flash-lite, gemini-3.8-flash]
+  gemini-3.1-flash-lite: [gemini-3.5-flash-lite]
+  gemma-4-31b-it: [gemma-4-26b-a4b-it]
+  gemini-decision-2: [gemini-decision-1]
+  gemini-decision-1: [gemini-decision-2]
+
+# Optional per-model RPM overrides (otherwise GEMINI_DEFAULT_RPM)
+rpm:
+  gemini-decision-2: 30
+  gemini-decision-1: 30
+  gemini-embedding-2: 30
+  gemini-embedding-001: 30

@@ -1,0 +1,15 @@
+# Public technical material used next to synthetic data. Check each source's licence before
+# redistributing; downloaded files live in data/ which is git-ignored.
+sources:
+  - name: AWS SaaS Architecture Fundamentals (whitepaper)
+    url: https://docs.aws.amazon.com/whitepapers/latest/saas-architecture-fundamentals/saas-architecture-fundamentals.pdf
+    kind: pdf
+    doc_type: architecture
+  - name: AWS SaaS reference architecture (ECS) README
+    url: https://raw.githubusercontent.com/aws-samples/saas-reference-architecture-ecs/main/README.md
+    kind: markdown
+    doc_type: architecture
+  - name: danluu/post-mortems (public incident summaries)
+    url: https://raw.githubusercontent.com/danluu/post-mortems/master/README.md
+    kind: postmortems
+    doc_type: incident_report

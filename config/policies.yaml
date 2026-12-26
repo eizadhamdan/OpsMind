@@ -1,0 +1,33 @@
+# Deterministic policy configuration. The LLM never bypasses these rules.
+incident_routing:
+  outage_probability_min: 0.85      # below this -> human triage (from the OpsMind design)
+  min_judgment_confidence: 0.55     # selective prediction: abstain below this confidence
+  security_probability_review: 0.60 # model thinks it's security-related -> security review
+
+actions:
+  # risk: low | medium | high
+  create_issue:            {risk: low,    description: "Create an internal engineering issue"}
+  assign_team:             {risk: low,    description: "Assign the owning engineering team"}
+  draft_remediation_plan:  {risk: low,    description: "Write a remediation plan document"}
+  update_incident:         {risk: medium, description: "Update incident status/severity/root cause"}
+  request_approval:        {risk: low,    description: "Ask a human to review"}
+  run_runbook:             {risk: high,   description: "Execute a predefined (simulated) runbook"}
+
+action_thresholds:
+  suitability_min: 0.60       # P(action suits the situation)
+  evidence_min: 0.50          # P(evidence supports the action)
+  risk_approval: 0.40         # P(risky) above this -> approval
+  injection_deny: 0.50        # P(prompt-injection influenced) above this -> deny
+
+runbook_allowlist:
+  - restart-service
+  - rollback-release
+  - scale-out
+  - flush-cache
+  - rotate-certificate
+  - disable-feature-flag
+
+permissions:
+  admin: [create_issue, assign_team, draft_remediation_plan, update_incident, request_approval, run_runbook]
+  engineer: [create_issue, assign_team, draft_remediation_plan, request_approval]
+  agent: [create_issue, assign_team, draft_remediation_plan, update_incident, request_approval, run_runbook]

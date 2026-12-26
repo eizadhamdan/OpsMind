@@ -1,0 +1,24 @@
+ttl_days:            # null = never expires
+  episodic: 365
+  semantic: null
+  procedural: null
+  temporal: null
+retrieval:
+  relevance_weight: 0.70
+  recency_weight: 0.20
+  importance_weight: 0.10
+  recency_half_life_days: 60
+  candidate_pool: 40
+dedup_similarity: 0.93
+conflict_similarity: 0.80
+conflict_probability: 0.60
+consolidation:
+  min_cluster_size: 3
+  similarity: 0.85
+  min_age_days: 7
+memo:
+  paraphrases_per_memory: 4
+  epochs: 300
+  learning_rate: 0.05
+  l2: 0.0005
+  temperature: 0.07

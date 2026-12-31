@@ -15,7 +15,6 @@
     "types": ["vitest/globals", "@testing-library/jest-dom"],
     "noUnusedLocals": false,
     "noUnusedParameters": false,
-    "baseUrl": ".",
     "paths": { "@/*": ["./src/*"] }
   },
   "include": ["src"]

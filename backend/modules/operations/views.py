@@ -1,13 +1,13 @@
 from datetime import timedelta
 
+from core.dispatch import dispatch
+from core.models import Job
 from django.db.models import Q
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from core.dispatch import dispatch
-from core.models import Job
 from modules.operations import serializers as s
 from modules.operations.models import Customer, DataBatch, Incident, Release, Service, TelemetryPoint, Ticket
 
@@ -38,6 +38,8 @@ class IncidentViewSet(TenantQS, viewsets.ReadOnlyModelViewSet):
             qs = qs.filter(service__key=p["service"])
         if p.get("status"):
             qs = qs.filter(status=p["status"])
+        if p.get("critical") == "true":
+            qs = qs.exclude(status="resolved").filter(severity__lte=2)
         if p.get("source"):
             qs = qs.filter(source=p["source"])
         if p.get("q"):
@@ -112,13 +114,26 @@ class FetchPublicView(APIView):
 class StatsView(APIView):
     def get(self, request):
         t = request.tenant
+        from modules.agents.models import AgentRun
         from modules.knowledge.models import Document, Page
         from modules.memory.models import MemoryItem
+        from modules.workflows.models import ApprovalRequest
 
         return Response({
             "services": Service.objects.filter(tenant=t).count(),
             "incidents": Incident.objects.filter(tenant=t).count(),
             "open_incidents": Incident.objects.filter(tenant=t).exclude(status="resolved").count(),
+            "critical_incidents": Incident.objects.filter(tenant=t, severity__lte=2).exclude(status="resolved").count(),
+            "pending_approvals": ApprovalRequest.objects.filter(tenant=t, status="pending").count(),
+            "active_investigations": AgentRun.objects.filter(
+                tenant=t, workflow="investigation", status__in=["queued", "running"]
+            ).count(),
+            "failed_investigations": AgentRun.objects.filter(
+                tenant=t, workflow="investigation", status="failed"
+            ).count(),
+            "failed_document_indexes": Document.objects.filter(
+                tenant=t, current_version__status="failed"
+            ).count(),
             "tickets": Ticket.objects.filter(tenant=t).count(),
             "releases": Release.objects.filter(tenant=t).count(),
             "documents": Document.objects.filter(tenant=t).count(),

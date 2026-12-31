@@ -1,10 +1,10 @@
+from core.dispatch import dispatch
 from rest_framework import serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from core.dispatch import dispatch
 from modules.gateway.catalog import effective_models
 from modules.knowledge.ingestion.registry import register_document
 from modules.knowledge.models import Document, DocumentVersion, Page
@@ -41,6 +41,8 @@ class DocumentViewSet(viewsets.ModelViewSet):
         qs = Document.objects.filter(tenant=self.request.tenant).select_related("current_version")
         if t := self.request.query_params.get("doc_type"):
             qs = qs.filter(doc_type=t)
+        if self.request.query_params.get("failed") == "true":
+            qs = qs.filter(current_version__status=DocumentVersion.Status.FAILED)
         if q := self.request.query_params.get("q"):
             qs = qs.filter(title__icontains=q)
         return qs

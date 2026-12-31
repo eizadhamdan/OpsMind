@@ -3,7 +3,6 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -21,6 +20,11 @@ jobs:
     env:
       DATABASE_URL: sqlite:///test.sqlite3
       OPSMIND_MOCK_LLM: "true"
+      STORAGE_BACKEND: filesystem
+      NEO4J_ENABLED: "false"
+      USE_CELERY: "false"
+      PHOENIX_ENABLED: "false"
+      REDIS_URL: ""
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -58,6 +62,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Run frontend tests
+        run: npm test
 
       - name: Type-check frontend
         run: npm run typecheck

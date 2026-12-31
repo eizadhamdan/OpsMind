@@ -3,7 +3,7 @@ import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContai
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 
-const PALETTE = ["#0d9488", "#6366f1", "#f59e0b", "#ec4899", "#0ea5e9", "#84cc16", "#ef4444", "#a855f7"];
+const PALETTE = ["hsl(var(--primary))", "#0ea5e9", "#f59e0b", "#ec4899", "#14b8a6", "#84cc16", "#ef4444", "#a855f7"];
 
 function groupBy(data: any[], group: string, x: string, y: string) {
   const out: Record<string, any> = {};

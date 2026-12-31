@@ -13,7 +13,7 @@ import { Select } from "@/components/ui/select";
 import { get, post } from "@/lib/api";
 
 const BACKENDS = ["decision", "llm", "open_weight", "classifier", "ensemble"];
-const PALETTE: Record<string, string> = { decision: "#0d9488", llm: "#6366f1", open_weight: "#f59e0b", classifier: "#ec4899", ensemble: "#0ea5e9" };
+const PALETTE: Record<string, string> = { decision: "hsl(var(--primary))", llm: "#6366f1", open_weight: "#f59e0b", classifier: "#ec4899", ensemble: "#0ea5e9" };
 
 export default function JudgmentLabPage() {
   const { data: sets } = useQuery({ queryKey: ["qsets"], queryFn: () => get("/judgments/question-sets/") });
@@ -52,7 +52,7 @@ export default function JudgmentLabPage() {
             </CardContent></Card>
             <Card><CardHeader><CardTitle className="text-sm">Latency (ms)</CardTitle></CardHeader><CardContent className="h-64">
               <ResponsiveContainer width="100%" height="100%"><BarChart data={latData}><CartesianGrid strokeDasharray="3 3" opacity={0.3} /><XAxis dataKey="backend" fontSize={11} /><YAxis fontSize={11} /><Tooltip />
-                <Bar dataKey="latency_ms" fill="#0d9488" radius={[3, 3, 0, 0]} /></BarChart></ResponsiveContainer>
+                <Bar dataKey="latency_ms" fill="hsl(var(--primary))" radius={[3, 3, 0, 0]} /></BarChart></ResponsiveContainer>
             </CardContent></Card>
           </div>
           {backends.map((b) => (

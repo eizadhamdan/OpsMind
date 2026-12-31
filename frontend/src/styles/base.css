@@ -7,10 +7,10 @@ html {
 }
 
 body {
-  @apply bg-background text-foreground antialiased;
+  @apply bg-background text-foreground antialiased font-sans;
   min-height: 100vh;
-  background-image: radial-gradient(ellipse at 12% 0%, hsl(var(--primary) / 0.055), transparent 34rem);
-  font-feature-settings: "ss01" on, "cv11" on;
+  font-size: 0.875rem;
+  font-feature-settings: "cv11" on, "tnum" on;
 }
 
 ::selection {
@@ -30,7 +30,7 @@ a:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 3px solid hsl(var(--ring) / 0.38);
+  outline: 2px solid hsl(var(--ring) / 0.48);
   outline-offset: 2px;
 }
 

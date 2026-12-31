@@ -1,23 +1,24 @@
 .ops-page-header {
-  min-height: 4rem;
-  margin-bottom: 1.4rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid hsl(var(--border) / 0.68);
+  min-height: 3.75rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid hsl(var(--border));
 }
 
 .ops-page-title {
   color: hsl(var(--foreground));
-  font-size: clamp(1.65rem, 2.5vw, 2rem);
-  font-weight: 750;
-  letter-spacing: -0.045em;
+  font-size: clamp(1.5rem, 2vw, 1.75rem);
+  font-weight: 650;
+  letter-spacing: -0.035em;
   line-height: 1.12;
 }
 
 .ops-page-description {
   max-width: 60rem;
-  margin-top: 0.5rem;
+  margin-top: 0.4rem;
   color: hsl(var(--muted-foreground));
-  line-height: 1.6;
+  font-size: 0.8125rem;
+  line-height: 1.5;
 }
 
 .ops-main .text-red-600,

@@ -99,7 +99,7 @@ export function IncidentDetailPage() {
               <LineChart data={series}>
                 <CartesianGrid strokeDasharray="3 3" opacity={0.3} /><XAxis dataKey="t" fontSize={10} minTickGap={30} /><YAxis fontSize={11} /><Tooltip /><Legend />
                 <ReferenceLine x={series[24]?.t} stroke="#ef4444" strokeDasharray="4 4" label={{ value: "opened", fontSize: 10 }} />
-                <Line dataKey="value" name={metric} stroke="#0d9488" dot={false} />
+                <Line dataKey="value" name={metric} stroke="hsl(var(--primary))" dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </CardContent>

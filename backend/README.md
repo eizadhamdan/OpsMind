@@ -85,9 +85,13 @@ backend/
     operations/      Services, incidents, tickets, telemetry, data generation
     policies/        Deterministic action/routing policy
     workflows/       Approval requests, action execution, audit records
+  samples/
+    telemetry_charts/ Standalone chart-definition JSON exports for incident metrics
 ```
 
 `backend/opsmind/urls.py` mounts the API at `/api/`; `backend/api/urls.py` includes the domain routes. Domain-specific behavior and models live in `backend/modules/<area>/`, while shared configuration and infrastructure helpers live in `backend/core/`.
+
+The chart JSON files in `backend/samples/telemetry_charts/` are reference artifacts, not Django fixtures or runtime inputs.
 
 ### Persistence and background work
 
@@ -95,6 +99,7 @@ backend/
 - Qdrant stores derived dense and multivector indexes; Neo4j stores the knowledge graph. These indexes can be rebuilt from canonical records.
 - Documents and rendered page artifacts use the configured storage backend (filesystem or MinIO).
 - With `USE_CELERY=true`, task dispatch uses Celery and a Redis-compatible broker. Start a Celery worker (and beat where configured) along with the API. With `USE_CELERY=false`, dispatched jobs run in-process, suitable for a minimal local environment but not durable worker execution.
+- Celery beat persists its schedule under the ignored root `data/` directory, not beside the backend source files.
 - Tenant context is selected from the `X-Tenant` request header or `DEFAULT_TENANT`.
 
 ## Configuration

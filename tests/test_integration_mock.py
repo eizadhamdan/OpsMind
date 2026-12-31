@@ -46,3 +46,32 @@ def test_classifier_backend_trains_and_predicts():
     res = ClassifierBackend("ticket").judge("We were charged twice, please refund", ticket_questions())
     q = res.judgments["queue"]
     assert abs(sum(q.probabilities.values()) - 1) < 1e-6
+
+
+def test_benchmark_incident_payload_does_not_leak_solution():
+    from modules.agents.tools.builtin import get_incident
+    from modules.agents.tools.registry import ToolContext
+    from modules.operations.synthetic.generator import GenerateParams, generate_batch
+    from modules.operations.models import Incident
+
+    generate_batch(GenerateParams(batch="leak-test", incidents=12, tickets=12, with_documents=False, tenant="leak-test"))
+    inc = Incident.objects.filter(tenant="leak-test", source="synthetic").first()
+    payload = get_incident({"key": inc.key}, ToolContext(tenant="leak-test"))
+    assert "root_cause" not in payload
+    assert "resolution" not in payload
+    assert "postmortem_id" not in payload
+    assert "failure_mode" not in payload
+
+
+def test_synthetic_titles_describe_symptoms_not_failure_modes():
+    from modules.operations.synthetic.generator import GenerateParams, generate_batch
+    from modules.operations.synthetic.catalog import FAILURE_MODES
+    from modules.operations.models import Incident
+
+    generate_batch(GenerateParams(batch="title-test", incidents=20, tickets=10, with_documents=False, tenant="title-test"))
+    incident = Incident.objects.filter(tenant="title-test").first()
+    failure_title_words = set()
+    for mode in FAILURE_MODES.values():
+        failure_title_words.update(w.lower() for w in mode["title"].split())
+    title_words = set(incident.title.lower().split())
+    assert not title_words.intersection(failure_title_words)

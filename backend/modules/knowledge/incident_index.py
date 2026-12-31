@@ -10,8 +10,6 @@ from modules.operations.models import Incident
 
 def _text(i: Incident) -> str:
     parts = [i.key, i.title, i.description]
-    if i.root_cause:
-        parts.append(f"Root cause: {i.root_cause}")
     return "\n".join(parts)
 
 
@@ -50,6 +48,6 @@ def similar_incidents(text: str, tenant: str, k: int = 5, exclude: str | None = 
         if i:
             out.append({"key": i.key, "title": i.title, "similarity": round(scores[key], 4), "status": i.status,
                         "service": i.service.key if i.service else None, "component": i.component.key if i.component else None,
-                        "release": i.release.version if i.release else None, "root_cause": i.root_cause,
-                        "resolution": i.resolution, "opened_at": i.opened_at.isoformat(), "description": i.description})
+                        "release": i.release.version if i.release else None, "opened_at": i.opened_at.isoformat(),
+                        "description": i.description})
     return out

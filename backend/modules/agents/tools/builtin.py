@@ -24,6 +24,13 @@ def search_documents(args: dict, ctx: ToolContext):
     res = search(args["query"], tenant=ctx.tenant, k=int(args.get("k", 4)), models=ctx.models)
     out = []
     for e in res.evidence:
+        target_key = ctx.incident_key or ""
+        if e.doc_type == "postmortem":
+            continue
+        if target_key and (target_key in e.document_title or target_key in e.text):
+            continue
+        if "root cause" in e.text.lower() and "postmortem" in e.document_title.lower():
+            continue
         eid = f"E{len(ctx.evidence) + 1}"
         item = {**e.__dict__, "id": eid}
         if not any(x["page_id"] == e.page_id for x in ctx.evidence):
@@ -53,8 +60,7 @@ def get_incident(args: dict, ctx: ToolContext):
     return {"key": i.key, "title": i.title, "description": i.description, "status": i.status, "severity": i.severity,
             "opened_at": i.opened_at.isoformat(), "service": i.service.key if i.service else None,
             "component": i.component.key if i.component else None, "release": i.release.version if i.release else None,
-            "customer": i.customer.name if i.customer else None, "root_cause": i.root_cause, "resolution": i.resolution,
-            "sla_breached": i.sla_breached,
+            "customer": i.customer.name if i.customer else None, "sla_breached": i.sla_breached,
             "logs": [f"{log.ts.isoformat()} {log.level} {log.message}" for log in i.logs.all()[:15]]}
 
 
@@ -73,7 +79,7 @@ def query_incidents(args: dict, ctx: ToolContext):
         qs = qs.filter(opened_at__gte=latest.opened_at - timedelta(days=int(args["days"])))
     return {"incidents": [{"key": i.key, "title": i.title, "opened_at": i.opened_at.date().isoformat(), "status": i.status,
                            "component": i.component.key if i.component else None,
-                           "release": i.release.version if i.release else None, "root_cause": i.root_cause[:200]}
+                           "release": i.release.version if i.release else None}
                           for i in qs[: int(args.get("limit", 10))]]}
 
 

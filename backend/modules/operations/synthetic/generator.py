@@ -148,11 +148,18 @@ def generate_batch(p: GenerateParams, progress=lambda f, m: None) -> dict:
         cust_txt = f" Reported by {customer.name} ({customer.plan})." if customer else ""
         desc = (f"{impact}: {symptoms[0]}; {symptoms[-1]}.{rel_txt}{cust_txt} "
                 f"Affected service: {skey}. Signal: {fm['metric']} abnormal.")
+        symptom_templates = [
+            f"Intermittent request failures in {skey}",
+            f"Increased latency and degraded responses in {skey}",
+            f"Unexpected customer impact for {skey}",
+            f"Service health degradation in {skey}",
+        ]
+        safe_title = rng.choice(symptom_templates)
         status = "resolved" if rng.random() < 0.8 else rng.choice(["open", "investigating", "mitigated"])
         sla = svc.slas.first()
         duration_h = rng.uniform(0.3, 10)
         incident = Incident.objects.create(
-            tenant=p.tenant, key=f"INC-{inc_no}", title=f"{svc.name}: {fm['title']}"[:256], description=desc,
+            tenant=p.tenant, key=f"INC-{inc_no}", title=safe_title[:256], description=desc,
             status=status, severity=severity, opened_at=opened,
             resolved_at=opened + timedelta(hours=duration_h) if status == "resolved" else None,
             service=svc, component=comp, release=rel, customer=customer,
@@ -161,7 +168,9 @@ def generate_batch(p: GenerateParams, progress=lambda f, m: None) -> dict:
             sla_breached=bool(sla and duration_h > sla.resolution_hours),
             labels={"is_outage": is_outage, "component": comp.key, "service": skey, "urgency": urgency,
                     "security": fm["security"], "failure_mode": fm_key, "release_related": bool(rel),
-                    "same_failure_group": f"{fm_key}:{comp.key}"},
+                    "same_failure_group": f"{fm_key}:{comp.key}",
+                    "template_id": f"{fm_key}:{cname}:{fm['metric']}",
+                    "generation_batch": batch.name},
             batch=batch)
         inc_no += 1
         incidents.append(incident)

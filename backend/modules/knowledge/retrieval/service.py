@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import time
+import logging
 from dataclasses import asdict, dataclass, field
 
 from core.context import parallel_map
@@ -9,6 +10,17 @@ from modules.knowledge.models import Page
 from modules.knowledge.retrieval import retrievers as R
 from modules.knowledge.retrieval.base import Candidate, rrf_fuse
 from modules.knowledge.retrieval.rerank import rerank
+
+log = logging.getLogger(__name__)
+
+
+@dataclass
+class RetrieverResult:
+    retriever: str
+    status: str
+    documents: list
+    elapsed_ms: float
+    error: str | None = None
 
 
 @dataclass
@@ -37,6 +49,9 @@ class SearchResult:
     timings_ms: dict[str, float] = field(default_factory=dict)
     retrievers: list[str] = field(default_factory=list)
     rerank: str = "none"
+    retriever_status: dict[str, str] = field(default_factory=dict)
+    retriever_errors: dict[str, str] = field(default_factory=dict)
+    benchmark_status: str = "completed"
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -49,19 +64,34 @@ def default_retrievers() -> list[str]:
 def search(query: str, *, tenant: str, retrievers: list[str] | None = None, k: int = 8, rerank_strategy: str = "none",
            models: dict | None = None, per_retriever_k: int = 20, weights: dict | None = None) -> SearchResult:
     models = models or {}
-    names = [n for n in (retrievers or default_retrievers()) if R.available_retrievers().get(n)]
+    names = list(retrievers or default_retrievers())
+    available = R.available_retrievers()
     timings: dict[str, float] = {}
+    statuses: dict[str, str] = {}
+    errors: dict[str, str] = {}
 
-    def run(name: str) -> tuple[str, list[Candidate]]:
+    def run(name: str) -> tuple[str, RetrieverResult]:
         t = time.perf_counter()
+        if not available.get(name):
+            timings[name] = 0.0
+            statuses[name] = "disabled"
+            return name, RetrieverResult(name, "disabled", [], 0.0)
         try:
             out = R.build(name, models.get("embedding")).search(query, per_retriever_k, tenant)
-        except Exception:
-            out = []
-        timings[name] = round((time.perf_counter() - t) * 1000, 1)
-        return name, out
+            elapsed = round((time.perf_counter() - t) * 1000, 1)
+            timings[name] = elapsed
+            statuses[name] = "success"
+            return name, RetrieverResult(name, "success", out, elapsed)
+        except Exception as exc:
+            elapsed = round((time.perf_counter() - t) * 1000, 1)
+            timings[name] = elapsed
+            statuses[name] = "failed"
+            errors[name] = f"{type(exc).__name__}: {exc}"
+            log.exception("retriever %s failed for tenant=%s query=%r", name, tenant, query)
+            return name, RetrieverResult(name, "failed", [], elapsed, errors[name])
 
-    ranked = dict(parallel_map(run, names, max_workers=len(names) or 1))
+    results = dict(parallel_map(run, names, max_workers=len(names) or 1))
+    ranked = {name: result.documents for name, result in results.items() if result.status == "success"}
     t = time.perf_counter()
     fused = rrf_fuse(ranked, weights=weights)
     timings["fusion"] = round((time.perf_counter() - t) * 1000, 1)
@@ -70,8 +100,10 @@ def search(query: str, *, tenant: str, retrievers: list[str] | None = None, k: i
     timings["rerank"] = round((time.perf_counter() - t) * 1000, 1)
     evidence = assemble_evidence(fused[:k])
     per = {n: [{"page_id": c.page_id, "score": round(c.score, 4)} for c in cands[:k]] for n, cands in ranked.items()}
+    benchmark_status = "partial" if "failed" in statuses.values() else "completed"
     return SearchResult(query=query, evidence=evidence, per_retriever=per, timings_ms=timings, retrievers=names,
-                        rerank=rerank_strategy)
+                        rerank=rerank_strategy, retriever_status=statuses, retriever_errors=errors,
+                        benchmark_status=benchmark_status)
 
 
 def assemble_evidence(hits) -> list[Evidence]:

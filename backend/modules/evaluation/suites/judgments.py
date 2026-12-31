@@ -51,6 +51,17 @@ def run(params: dict, progress, tenant: str, models: dict) -> dict:
             if not test_pairs:
                 continue
             correct = [int(j.label == lab) for j, lab in test_pairs]
+            y_true = [lab for _, lab in test_pairs]
+            y_pred = [j.label for j, _ in test_pairs]
+            try:
+                from sklearn.metrics import balanced_accuracy_score, f1_score, precision_recall_fscore_support
+                macro_f1 = f1_score(y_true, y_pred, average="macro", zero_division=0)
+                weighted_f1 = f1_score(y_true, y_pred, average="weighted", zero_division=0)
+                balanced_accuracy = balanced_accuracy_score(y_true, y_pred)
+                precision, recall, _, _ = precision_recall_fscore_support(y_true, y_pred, zero_division=0)
+            except Exception:
+                macro_f1 = weighted_f1 = balanced_accuracy = 0.0
+                precision = recall = []
             if q.type == "noul":
                 conf_t = [max(j.p_yes, 1 - j.p_yes) for j, _ in test_pairs]
                 brier = M.brier_binary([j.p_yes for j, _ in test_pairs], [int(lab == "yes") for _, lab in test_pairs])
@@ -63,6 +74,8 @@ def run(params: dict, progress, tenant: str, models: dict) -> dict:
             thr = M.tune_threshold(conf_v, corr_v, p["target_error"]) if val_pairs else 0.5
             sel = M.selective_at(conf_t, correct, thr)
             rows.append({"backend": backend, "question": q.name, "n_test": len(test_pairs), "accuracy": round(sum(correct) / len(correct), 4),
+                         "macro_f1": round(macro_f1, 4), "weighted_f1": round(weighted_f1, 4),
+                         "balanced_accuracy": round(balanced_accuracy, 4),
                          "brier": round(brier, 4), "ece": round(M.ece(conf_t, correct), 4), "val_threshold": sel["threshold"],
                          "test_coverage": sel["coverage"], "test_error_at_thr": sel["error"]})
             for b in M.reliability_bins(conf_t, correct):

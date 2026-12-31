@@ -3,6 +3,7 @@ Recall@K, nDCG@10, MRR, latency, indexing cost and the effect of document comple
 from __future__ import annotations
 
 import time
+import logging
 from collections import defaultdict
 
 from django.db.models import Sum
@@ -13,6 +14,9 @@ from modules.knowledge.models import DocumentVersion, Page
 from modules.knowledge.retrieval import retrievers as R
 from modules.knowledge.retrieval.base import rrf_fuse
 from modules.knowledge.retrieval.rerank import rerank
+from modules.knowledge.retrieval.service import search
+
+log = logging.getLogger(__name__)
 
 DEFAULTS = {"limit": 30, "rerankers": ["none", "decision"], "k": 10}
 
@@ -37,6 +41,8 @@ def run(params: dict, progress, tenant: str, models: dict) -> dict:
     configs += [(f"hybrid+{rr}", available, rr) for rr in p["rerankers"]]
     k = int(p["k"])
     per_cfg = defaultdict(lambda: defaultdict(list))
+    retriever_statuses = defaultdict(lambda: defaultdict(int))
+    retriever_errors = {}
     for qi, q in enumerate(sample):
         progress(qi / len(sample), f"query {qi + 1}/{len(sample)}")
         ranked_by: dict = {}
@@ -45,8 +51,13 @@ def run(params: dict, progress, tenant: str, models: dict) -> dict:
             t = time.perf_counter()
             try:
                 ranked_by[n] = R.build(n, models.get("embedding")).search(q["query"], 20, tenant)
-            except Exception:
+            except Exception as exc:
                 ranked_by[n] = []
+                retriever_errors[n] = f"{type(exc).__name__}: {exc}"
+                retriever_statuses[n]["failed"] += 1
+                log.exception("retrieval benchmark retriever %s failed for query %s", n, q["query"])
+            else:
+                retriever_statuses[n]["success"] += 1
             lat[n] = (time.perf_counter() - t) * 1000
         for name, names, rr in configs:
             t = time.perf_counter()
@@ -81,9 +92,17 @@ def run(params: dict, progress, tenant: str, models: dict) -> dict:
 
     ingest_tokens = ModelCall.objects.filter(tenant=tenant, purpose__startswith="ingest.").aggregate(t=Sum("input_tokens"), c=Sum("cost_usd"))
     indexing = [{"stage": s, "total_ms": round(ms, 1), "ms_per_page": round(ms / max(1, pages), 1)} for s, ms in sorted(stage_ms.items())]
+    retriever_status = {
+        name: ("failed" if counts["failed"] else "success")
+        for name, counts in retriever_statuses.items()
+    }
+    benchmark_status = "partial" if "failed" in retriever_status.values() else "completed"
     return {
         "metrics": {"queries": len(sample), "retrievers": available, "indexed_pages": pages,
                     "ingest_input_tokens": ingest_tokens["t"] or 0, "ingest_would_cost_usd": round(ingest_tokens["c"] or 0, 5)},
+        "benchmark_status": benchmark_status,
+        "retrievers": retriever_status,
+        "retriever_errors": retriever_errors,
         "tables": [table("Retrieval quality and latency", rows), table("Recall@5 by document complexity", by_complexity),
                    table("Indexing cost by stage", indexing)],
         "charts": [chart("bar", "Recall@5 / nDCG@10 / MRR", rows, "config", ["recall@5", "ndcg@10", "mrr"]),

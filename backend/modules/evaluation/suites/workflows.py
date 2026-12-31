@@ -51,6 +51,16 @@ def _graph(fail_flags: dict):
 
 def run(params: dict, progress, tenant: str, models: dict) -> dict:
     trials = int({**DEFAULTS, **params}["trials"])
+    from modules.agents.graphs import WORKFLOWS, build
+    graph_rows = []
+    graph_metrics = {}
+    for workflow, expected_nodes in WORKFLOWS.items():
+        graph = build(workflow)
+        compiled_graph = graph.compile()
+        node_names = list(compiled_graph.get_graph().nodes)
+        graph_rows.append({"workflow": workflow, "nodes": ",".join(expected_nodes),
+                           "constructed": int(all(node in node_names for node in expected_nodes))})
+        graph_metrics[f"{workflow}_constructed"] = int(all(node in node_names for node in expected_nodes))
     rec, completed, a_reexec = 0, 0, 0
     for i in range(trials):
         progress(i / (trials * 3), f"recovery trial {i}")
@@ -90,7 +100,8 @@ def run(params: dict, progress, tenant: str, models: dict) -> dict:
     InternalIssue.objects.filter(tenant="bench-workflows").delete()
     metrics = {"recovery_rate": round(rec / trials, 3), "completed_after_resume": round(completed / trials, 3),
                "nodes_reexecuted_after_crash_rate": round(a_reexec / trials, 3), "idempotency_rate": round(dup_ok / trials, 3),
-               "checkpointer": type(get_checkpointer()).__name__}
-    return {"metrics": metrics, "tables": [table("Retries with injected transient failures (max 3 attempts)", retry_rows)],
+               "checkpointer": type(get_checkpointer()).__name__, **graph_metrics}
+    return {"metrics": metrics, "tables": [table("Registered workflow graph coverage", graph_rows),
+                                           table("Retries with injected transient failures (max 3 attempts)", retry_rows)],
             "charts": [chart("bar", "Retry success vs injected failures", retry_rows, "injected_failures", ["success_rate", "avg_attempts"])],
             "notes": ["With MemorySaver (non-Postgres) checkpoints don't survive a process restart; use PostgreSQL for real durability."]}

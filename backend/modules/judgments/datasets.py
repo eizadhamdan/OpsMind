@@ -11,6 +11,11 @@ def split_for(key: str) -> str:
     return "train" if h < 60 else ("val" if h < 80 else "test")
 
 
+def split_template_group(template_id: str, seed: int = 42) -> str:
+    h = int(hashlib.md5(f"{seed}:{template_id}".encode()).hexdigest(), 16) % 100
+    return "train" if h < 60 else ("val" if h < 80 else "test")
+
+
 def _yn(b: bool) -> str:
     return "yes" if b else "no"
 
@@ -19,7 +24,11 @@ def incident_examples(tenant: str) -> list[dict]:
     out = []
     for i in Incident.objects.filter(tenant=tenant, source="synthetic").exclude(labels={}):
         lb = i.labels
-        out.append({"id": i.key, "text": i.description, "split": split_for(i.key),
+        split = split_template_group(str(lb.get("template_id") or lb.get("failure_mode") or i.key))
+        out.append({"id": i.key, "text": i.description, "split": split,
+                    "random_split": split_for(i.key),
+                    "template_id": lb.get("template_id", ""),
+                    "generation_batch": lb.get("generation_batch", ""),
                     "labels": {"is_outage": _yn(lb["is_outage"]), "component": lb["component"],
                                "urgency": str(lb["urgency"]), "security_issue": _yn(lb["security"])}})
     return out
